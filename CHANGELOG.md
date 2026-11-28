@@ -6,6 +6,19 @@ This project follows semantic versioning principles.
 
 ---
 
+## [1.7.4] - 2026-11-28
+
+### Added
+
+- Function components now accept children via `props.children` (React-style)
+  alongside the existing rest-args pattern:
+  - `function App({ children }) {}`
+  - `function App(_props) { _props.children }`
+  - `function App(_props, ...children) {}` (unchanged)
+- When `props.children` is present, rest children are ignored.
+- `applyElementProps` skips the `children` key so it is not applied as a DOM
+  attribute.
+
 ## [1.7.3] - 2026-11-26
 
 ### Fixed
