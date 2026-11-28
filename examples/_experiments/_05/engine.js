@@ -752,11 +752,13 @@
           normalizedKey === "class"
         ) {
           className ??= value;
-        } else if (normalizedKey === "key") {
-          elementKey = value;
-        } else {
-          attrs[propKey] = value;
-        }
+      } else if (normalizedKey === "key") {
+        elementKey = value;
+      } else if (normalizedKey === "children") {
+        // children are passed separately; do not apply as a DOM attribute.
+      } else {
+        attrs[propKey] = value;
+      }
       }
 
       if (className != null) {
@@ -780,9 +782,22 @@
   }
 
   function elementBuilder(tag, props, ...children) {
+    // React-style children: if props.children is present, use it as children
+    // and ignore rest arguments. This supports
+    //   function App({ children }) {}
+    //   function App(_props) { _props.children }
+    // alongside the existing
+    //   function App(_props, ...children) {}
+    let childrenFromProps = null;
+    if (props && "children" in props && props.children != null) {
+      childrenFromProps = props.children;
+    }
 
     // Custom components.
     if (typeof tag === "function") {
+      if (childrenFromProps != null) {
+        return tag({ ...props, children: childrenFromProps });
+      }
       return tag(props, ...children);
     }
 
@@ -794,10 +809,10 @@
     element.struct.key = elementKey;
     persistElementKey(element.node, elementKey);
 
-    // Always reconcile children (destructive), even for existing nodes.
-    // Hydration is handled explicitly by document.hydrateElement().
-    if (children.length) {
-      element.setChildren(children);
+    // Use props.children if present, otherwise rest children.
+    const finalChildren = childrenFromProps != null ? [childrenFromProps] : children;
+    if (finalChildren.length) {
+      element.setChildren(finalChildren);
     }
 
     return element;
