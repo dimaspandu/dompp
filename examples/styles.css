@@ -546,3 +546,51 @@ code {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.children-surface {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 16px;
+  background: #fff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 20px 40px -8px #0f172a08;
+}
+
+.card-surface {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 30px -6px #0f172a06;
+  transition: transform .15s, box-shadow .15s;
+}
+
+.card-surface:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 40px -8px #0f172a0a;
+}
+
+.card-body {
+  padding: 0;
+}
+
+.card-body h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.card-body p {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.55;
+}
