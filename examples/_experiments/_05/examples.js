@@ -838,3 +838,232 @@
   );
 })(window);
 
+// -----------------------------------------------------------------------------
+// Chapter 9 — Clean / Layered Architecture
+// -----------------------------------------------------------------------------
+
+// Example 14: Clean architecture with DOM++.
+// Layers (each independently testable without DOM):
+//
+//   Repository  — pure JS data service (CRUD + subscribers)
+//   ViewModel   — pure JS state + derived state, wraps Repository
+//   View        — thin DOM++ component, renders ViewModel, calls ViewModel on events
+//
+// Dependency direction: View -> ViewModel -> Repository. No layer imports DOM++.
+// Repository and ViewModel are plain functions/objects; they can be unit-tested
+// in Node or a headless environment without a browser.
+(function({ document }) {
+  // ---------------------------------------------------------------
+  // 1. Repository (Service layer) — no DOM dependency.
+  // ---------------------------------------------------------------
+  function createTaskRepository() {
+    let tasks = [
+      { id: 1, text: "Learn DOM++", done: false },
+      { id: 2, text: "Build layered UI", done: true },
+    ];
+    let nextId = 3;
+    const listeners = new Set();
+
+    return {
+      getAll() {
+        return tasks.slice();
+      },
+
+      add(text) {
+        const task = { id: nextId++, text, done: false };
+        tasks.push(task);
+        notify();
+        return task;
+      },
+
+      toggle(id) {
+        const task = tasks.find((t) => t.id === id);
+        if (task) {
+          task.done = !task.done;
+          notify();
+        }
+      },
+
+      remove(id) {
+        tasks = tasks.filter((t) => t.id !== id);
+        notify();
+      },
+
+      subscribe(listener) {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+
+      notify() {
+        listeners.forEach((listener) => listener());
+      },
+    };
+  }
+
+  // ---------------------------------------------------------------
+  // 2. ViewModel — no DOM dependency. Derived state + UI state.
+  // ---------------------------------------------------------------
+  function createTaskViewModel(repository) {
+    let filter = "all"; // "all" | "active" | "completed"
+
+    return {
+      get filter() {
+        return filter;
+      },
+
+      setFilter(value) {
+        filter = value;
+        notify();
+      },
+
+      get tasks() {
+        const all = repository.getAll();
+        if (filter === "active") return all.filter((t) => !t.done);
+        if (filter === "completed") return all.filter((t) => t.done);
+        return all;
+      },
+
+      get activeCount() {
+        return repository.getAll().filter((t) => !t.done).length;
+      },
+
+      get completedCount() {
+        return repository.getAll().filter((t) => t.done).length;
+      },
+
+      add(text) {
+        repository.add(text);
+      },
+
+      toggle(id) {
+        repository.toggle(id);
+      },
+
+      remove(id) {
+        repository.remove(id);
+      },
+
+      subscribe(listener) {
+        return repository.subscribe(listener);
+      },
+    };
+
+    function notify() {
+      // ViewModel forwards repository notifications via its own subscribe.
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // 3. View — thin DOM++ component layer.
+  // ---------------------------------------------------------------
+  function createTaskView(viewModel) {
+    let newTaskText = "";
+
+    return document.createComponent((rerender) => {
+      // Keep the view in sync with the repository via the ViewModel.
+      viewModel.subscribe(() => rerender());
+
+      return (
+        <section class="demo-surface layered-surface">
+          <div class="layered-header">
+            <h3>Task Manager — Layered Architecture</h3>
+            <p>
+              Repository + ViewModel + View. Each layer is testable in isolation
+              without a DOM.
+            </p>
+          </div>
+
+          <div class="layered-controls">
+            <button
+              class="layered-button"
+              type="button"
+              onClick={() => viewModel.setFilter("all")}
+            >
+              All
+            </button>
+            <button
+              class="layered-button"
+              type="button"
+              onClick={() => viewModel.setFilter("active")}
+            >
+              Active
+            </button>
+            <button
+              class="layered-button"
+              type="button"
+              onClick={() => viewModel.setFilter("completed")}
+            >
+              Completed
+            </button>
+          </div>
+
+          <div class="layered-input">
+            <input
+              class="layered-input-field"
+              type="text"
+              placeholder="New task..."
+              onInput={(e) => {
+                newTaskText = e.target.value;
+              }}
+            />
+            <button
+              class="layered-button"
+              type="button"
+              onClick={() => {
+                const text = newTaskText.trim();
+                if (!text) return;
+                viewModel.add(text);
+                newTaskText = "";
+                rerender();
+              }}
+            >
+              Add
+            </button>
+          </div>
+
+          <ul class="layered-list">
+            {viewModel.tasks.map((task) => (
+              <li
+                key={task.id}
+                class={task.done ? "layered-item done" : "layered-item"}
+                onClick={() => {
+                  viewModel.toggle(task.id);
+                  rerender();
+                }}
+              >
+                <span class="layered-checkbox">
+                  {task.done ? "☑" : "☐"}
+                </span>
+                <span class="layered-text">{task.text}</span>
+                <button
+                  class="layered-delete"
+                  type="button"
+                  onClick={() => {
+                    viewModel.remove(task.id);
+                    rerender();
+                  }}
+                >
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <div class="layered-footer">
+            <span class="layered-count">
+              {viewModel.activeCount} active · {viewModel.completedCount} done
+            </span>
+          </div>
+        </section>
+      );
+    });
+  }
+
+  // Wire it all together.
+  const repository = createTaskRepository();
+  const viewModel = createTaskViewModel(repository);
+  const view = createTaskView(viewModel);
+
+  document.getElementById("layered-app").setChildren(view);
+})(window);
+
