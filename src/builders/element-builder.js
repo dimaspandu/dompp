@@ -759,6 +759,8 @@ function applyElementProps(element, props) {
         className ??= value;
       } else if (normalizedKey === "key") {
         elementKey = value;
+      } else if (normalizedKey === "children") {
+        // children are passed separately; do not apply as a DOM attribute.
       } else {
         attrs[propKey] = value;
       }
@@ -785,10 +787,30 @@ function applyElementProps(element, props) {
 }
 
 function elementBuilder(tag, props, ...children) {
+  // React-style children: if props.children is present, use it as children
+  // and ignore rest arguments. This supports
+  //   function App({ children }) {}
+  //   function App(_props) { _props.children }
+  // alongside the existing
+  //   function App(_props, ...children) {}
+  let childrenFromProps = null;
+  if (props && "children" in props && props.children != null) {
+    childrenFromProps = props.children;
+  }
 
   // Custom components.
   if (typeof tag === "function") {
-    return tag(props, ...children);
+    const resolvedProps = props ? { ...props } : {};
+    if (childrenFromProps != null) {
+      resolvedProps.children = childrenFromProps;
+    } else if (children.length) {
+      // Children arrive as rest args; also expose them as props.children so
+      // that function App({ children }) {} and function App(_props) { _props.children }
+      // also work without changing the call site. Rest args are still passed
+      // so that function App(_props, ...children) {} keeps working.
+      resolvedProps.children = children.length === 1 ? children[0] : children;
+    }
+    return tag(resolvedProps, ...children);
   }
 
   const element = tag && tag.nodeType === 1
@@ -799,10 +821,10 @@ function elementBuilder(tag, props, ...children) {
   element.struct.key = elementKey;
   persistElementKey(element.node, elementKey);
 
-  // Always reconcile children (destructive), even for existing nodes.
-  // Hydration is handled explicitly by hydrateElement().
-  if (children.length) {
-    element.setChildren(children);
+  // Use props.children if present, otherwise rest children.
+  const finalChildren = childrenFromProps != null ? [childrenFromProps] : children;
+  if (finalChildren.length) {
+    element.setChildren(finalChildren);
   }
 
   return element;

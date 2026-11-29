@@ -771,9 +771,7 @@ function CardRest(_props, ...children) {
 
 const app = document.getElementById("children-app");
 
-document.createElement(
-  app,
-  null,
+app.setChildren(
   &lt;CardDestructured class="card-a" title="Destructured"&gt;
     &lt;h3&gt;props.children (destructured)&lt;/h3&gt;
     &lt;p&gt;Card renders its children inside a card body.&lt;/p&gt;

@@ -796,10 +796,10 @@
 //   function Card(_props) { _props.children }  // props.children access
 //   function Card(_props, ...children) {}   // rest args (unchanged)
 (function({ document }) {
-  function CardDestructured({ children }) {
+  function CardDestructured({ children, class: className, title }) {
     return document.createElement(
       "section",
-      { class: "demo-surface card-surface" },
+      { class: className || "demo-surface card-surface", title },
       document.createElement("div", { class: "card-body" }, children)
     );
   }
@@ -807,7 +807,7 @@
   function CardAccessor(_props) {
     return document.createElement(
       "section",
-      { class: "demo-surface card-surface" },
+      { class: _props.class || "demo-surface card-surface", title: _props.title },
       document.createElement("div", { class: "card-body" }, _props.children)
     );
   }
@@ -815,16 +815,14 @@
   function CardRest(_props, ...children) {
     return document.createElement(
       "section",
-      { class: "demo-surface card-surface" },
+      { class: _props.class || "demo-surface card-surface", title: _props.title },
       document.createElement("div", { class: "card-body" }, ...children)
     );
   }
 
   const app = document.getElementById("children-app");
 
-  document.createElement(
-    app,
-    null,
+  app.setChildren(
     <CardDestructured class="card-a" title="Destructured">
       <h3>props.children (destructured)</h3>
       <p>Card renders its children inside a card body.</p>

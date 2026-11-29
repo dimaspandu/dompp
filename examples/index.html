@@ -186,6 +186,21 @@
           <pre><code data-demo="12" class="language-javascript"></code></pre>
         </details>
       </article>
+      <article>
+        <span class="tag">13 · COMPONENT CHILDREN</span>
+        <h2>Function component children via props.children</h2>
+        <p>DOM++ supports React-style <code>props.children</code> in function components alongside the existing rest-args pattern:</p>
+        <ul>
+          <li><code>function Card({ children }) {}</code> — destructured</li>
+          <li><code>function Card(_props) { _props.children }</code> — accessor</li>
+          <li><code>function Card(_props, ...children) {}</code> — rest args (unchanged)</li>
+        </ul>
+        <div id="children-app" class="demo-surface children-surface"></div>
+        <details class="snippet">
+          <summary>View code</summary>
+          <pre><code data-demo="13" class="language-javascript"></code></pre>
+        </details>
+      </article>
     </div>
   </main>
 
@@ -218,6 +233,7 @@
     await mountDemo("10",  "adoption-app",    "10.compiled.js");
     await mountDemo("11",  "messenger-app",   "11.compiled.js");
     await mountDemo("12",  "cross-update-app", "12.compiled.js");
+    await mountDemo("13",  "children-app",    "13.compiled.js");
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
   <script type="module">
@@ -256,6 +272,7 @@
     await loadSnippet("10",   "10.jsx");
     await loadSnippet("11",   "11.jsx");
     await loadSnippet("12",   "12.jsx");
+    await loadSnippet("13",   "13.jsx");
   </script>
 </body>
 </html>
