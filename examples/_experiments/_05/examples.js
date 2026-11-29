@@ -864,6 +864,10 @@
     let nextId = 3;
     const listeners = new Set();
 
+    function notify() {
+      listeners.forEach((listener) => listener());
+    }
+
     return {
       getAll() {
         return tasks.slice();
@@ -894,9 +898,7 @@
         return () => listeners.delete(listener);
       },
 
-      notify() {
-        listeners.forEach((listener) => listener());
-      },
+      notify,
     };
   }
 
@@ -905,6 +907,14 @@
   // ---------------------------------------------------------------
   function createTaskViewModel(repository) {
     let filter = "all"; // "all" | "active" | "completed"
+    const listeners = new Set();
+
+    function notify() {
+      listeners.forEach((listener) => listener());
+    }
+
+    // Repository changes also trigger ViewModel notifications.
+    repository.subscribe(() => notify());
 
     return {
       get filter() {
@@ -944,13 +954,10 @@
       },
 
       subscribe(listener) {
-        return repository.subscribe(listener);
+        listeners.add(listener);
+        return () => listeners.delete(listener);
       },
     };
-
-    function notify() {
-      // ViewModel forwards repository notifications via its own subscribe.
-    }
   }
 
   // ---------------------------------------------------------------
@@ -959,10 +966,7 @@
   function createTaskView(viewModel) {
     let newTaskText = "";
 
-    return document.createComponent((rerender) => {
-      // Keep the view in sync with the repository via the ViewModel.
-      viewModel.subscribe(() => rerender());
-
+    const view = document.createComponent((rerender) => {
       return (
         <section class="demo-surface layered-surface">
           <div class="layered-header">
@@ -1057,6 +1061,10 @@
         </section>
       );
     });
+
+    viewModel.subscribe(() => view.rerender());
+
+    return view;
   }
 
   // Wire it all together.
