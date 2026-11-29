@@ -795,10 +795,17 @@
 
     // Custom components.
     if (typeof tag === "function") {
+      const resolvedProps = props ? { ...props } : {};
       if (childrenFromProps != null) {
-        return tag({ ...props, children: childrenFromProps });
+        resolvedProps.children = childrenFromProps;
+      } else if (children.length) {
+        // Children arrive as rest args; also expose them as props.children so
+        // that function App({ children }) {} and function App(_props) { _props.children }
+        // also work without changing the call site. Rest args are still passed
+        // so that function App(_props, ...children) {} keeps working.
+        resolvedProps.children = children.length === 1 ? children[0] : children;
       }
-      return tag(props, ...children);
+      return tag(resolvedProps, ...children);
     }
 
     const element = tag && tag.nodeType === 1

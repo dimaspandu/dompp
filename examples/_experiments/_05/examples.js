@@ -783,3 +783,60 @@
 
   document.getElementById("cross-update-app").setChildren([componentA, componentB]);
 })(window);
+
+// -----------------------------------------------------------------------------
+// Chapter 8 — Component children: props.children vs rest args
+// -----------------------------------------------------------------------------
+
+// Example 13: Function components accepting children via props.children.
+// DOM++ now supports React-style props.children alongside the existing
+// rest-args pattern. All three forms below work:
+//
+//   function Card({ children }) {}          // destructured props.children
+//   function Card(_props) { _props.children }  // props.children access
+//   function Card(_props, ...children) {}   // rest args (unchanged)
+(function({ document }) {
+  function CardDestructured({ children }) {
+    return document.createElement(
+      "section",
+      { class: "demo-surface card-surface" },
+      document.createElement("div", { class: "card-body" }, children)
+    );
+  }
+
+  function CardAccessor(_props) {
+    return document.createElement(
+      "section",
+      { class: "demo-surface card-surface" },
+      document.createElement("div", { class: "card-body" }, _props.children)
+    );
+  }
+
+  function CardRest(_props, ...children) {
+    return document.createElement(
+      "section",
+      { class: "demo-surface card-surface" },
+      document.createElement("div", { class: "card-body" }, ...children)
+    );
+  }
+
+  const app = document.getElementById("children-app");
+
+  document.createElement(
+    app,
+    null,
+    <CardDestructured class="card-a" title="Destructured">
+      <h3>props.children (destructured)</h3>
+      <p>Card renders its children inside a card body.</p>
+    </CardDestructured>,
+    <CardAccessor class="card-b" title="Accessor">
+      <h3>props.children (accessor)</h3>
+      <p>Card renders its children inside a card body.</p>
+    </CardAccessor>,
+    <CardRest class="card-c" title="Rest args">
+      <h3>...children (rest args)</h3>
+      <p>Card renders its children inside a card body.</p>
+    </CardRest>
+  );
+})(window);
+

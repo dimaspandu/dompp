@@ -733,6 +733,62 @@ const componentB = document.createComponent((rerender) =&gt; (
 document.getElementById("cross-update-app").setChildren([componentA, componentB]);</code></pre>
         </details>
       </article>
+      <article>
+        <span class="tag">13 · COMPONENT CHILDREN</span>
+        <h2>Function component children via props.children</h2>
+        <p>DOM++ now supports React-style <code>props.children</code> in function components alongside the existing rest-args pattern:</p>
+        <ul>
+          <li><code>function Card({ children }) {}</code> — destructured</li>
+          <li><code>function Card(_props) { _props.children }</code> — accessor</li>
+          <li><code>function Card(_props, ...children) {}</code> — rest args (unchanged)</li>
+        </ul>
+        <div id="children-app" class="demo-surface children-surface"></div>
+        <details class="snippet">
+          <summary>View code</summary>
+      <pre><code class="language-javascript">function CardDestructured({ children }) {
+  return document.createElement(
+    "section",
+    { class: "demo-surface card-surface" },
+    document.createElement("div", { class: "card-body" }, children)
+  );
+}
+
+function CardAccessor(_props) {
+  return document.createElement(
+    "section",
+    { class: "demo-surface card-surface" },
+    document.createElement("div", { class: "card-body" }, _props.children)
+  );
+}
+
+function CardRest(_props, ...children) {
+  return document.createElement(
+    "section",
+    { class: "demo-surface card-surface" },
+    document.createElement("div", { class: "card-body" }, ...children)
+  );
+}
+
+const app = document.getElementById("children-app");
+
+document.createElement(
+  app,
+  null,
+  &lt;CardDestructured class="card-a" title="Destructured"&gt;
+    &lt;h3&gt;props.children (destructured)&lt;/h3&gt;
+    &lt;p&gt;Card renders its children inside a card body.&lt;/p&gt;
+  &lt;/CardDestructured&gt;,
+  &lt;CardAccessor class="card-b" title="Accessor"&gt;
+    &lt;h3&gt;props.children (accessor)&lt;/h3&gt;
+    &lt;p&gt;Card renders its children inside a card body.&lt;/p&gt;
+  &lt;/CardAccessor&gt;,
+  &lt;CardRest class="card-c" title="Rest args"&gt;
+    &lt;h3&gt;...children (rest args)&lt;/h3&gt;
+    &lt;p&gt;Card renders its children inside a card body.&lt;/p&gt;
+  &lt;/CardRest&gt;
+);</code></pre>
+        </details>
+      </article>
     </div>
   </main>
 
