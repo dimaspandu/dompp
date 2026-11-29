@@ -201,6 +201,22 @@
           <pre><code data-demo="13" class="language-javascript"></code></pre>
         </details>
       </article>
+      <article>
+        <span class="tag">14 · CLEAN ARCHITECTURE</span>
+        <h2>Layered UI: Repository + ViewModel + View</h2>
+        <p>DOM++ is well suited for clean, layered UIs. Each layer is independently testable without a DOM:</p>
+        <ul>
+          <li><strong>Repository</strong> — pure JS data service (CRUD + subscribers), no DOM dependency.</li>
+          <li><strong>ViewModel</strong> — pure JS state + derived state, wraps Repository.</li>
+          <li><strong>View</strong> — thin <code>document.createComponent</code>, renders ViewModel, calls ViewModel on events.</li>
+        </ul>
+        <p>Dependency direction: View → ViewModel → Repository. New tasks are added at the top (<code>unshift</code>).</p>
+        <div id="layered-app" class="demo-surface layered-surface"></div>
+        <details class="snippet">
+          <summary>View code</summary>
+          <pre><code data-demo="14" class="language-javascript"></code></pre>
+        </details>
+      </article>
     </div>
   </main>
 
@@ -234,6 +250,7 @@
     await mountDemo("11",  "messenger-app",   "11.compiled.js");
     await mountDemo("12",  "cross-update-app", "12.compiled.js");
     await mountDemo("13",  "children-app",    "13.compiled.js");
+    await mountDemo("14",  "layered-app",     "14.compiled.js");
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
   <script type="module">
@@ -273,6 +290,7 @@
     await loadSnippet("11",   "11.jsx");
     await loadSnippet("12",   "12.jsx");
     await loadSnippet("13",   "13.jsx");
+    await loadSnippet("14",   "14.jsx");
   </script>
 </body>
 </html>

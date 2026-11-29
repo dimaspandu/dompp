@@ -18,6 +18,47 @@ This project follows semantic versioning principles.
 - When `props.children` is present, rest children are ignored.
 - `applyElementProps` skips the `children` key so it is not applied as a DOM
   attribute.
+- Example 14: Clean / layered architecture (Repository + ViewModel + View) in
+  `examples/_experiments/_05/` and `examples/demos/14.jsx`.
+- Example 14 mounted on `examples/index.html` (demo 14, `layered-app`, snippet).
+- Vertical card layout CSS for Example 13 (`children-surface`, `card-surface`,
+  `card-body`) in `examples/styles.css` and `examples/_experiments/_05/styles.css`.
+- Layered CSS for Example 14 (`layered-surface`, `layered-controls`,
+  `layered-button`, `layered-input`, `layered-list`, `layered-item`,
+  `layered-delete`, `layered-footer`, `layered-count`) in both stylesheets.
+- Console-only unit tests (no library) for Example 14 covering all three layers:
+  Repository (CRUD + subscribe/unsubscribe + notify), ViewModel (filter +
+  derived state + `setNewTaskText`/`addTask` + subscribe), and View
+  (`rerender` exposure). Report `[PASS]`/`[FAIL]` to console.
+
+### Fixed
+
+- Example 14: `notify()` was an undefined free function inside Repository
+  `add()`/`toggle()`/`remove()`; hoisted to a local closure and exposed as
+  `notify` on the returned object.
+- Example 14: ViewModel `setFilter()` called undefined `notify()`; ViewModel now
+  has its own `listeners` set + `notify()`, and subscribes to Repository to
+  bridge changes.
+- Example 14: `viewModel.subscribe(() => rerender())` was inside the
+  `createComponent` builder callback, accumulating a new listener on every
+  rerender; moved outside to `viewModel.subscribe(() => view.rerender())`
+  called once after the component is created.
+- Example 14: removed redundant `rerender()` calls from Add / toggle / delete
+  event handlers — `viewModel.subscribe(() => view.rerender())` handles
+  rerendering automatically through the synchronous notification chain.
+- Example 14: `newTaskText` state and input logic moved from View to ViewModel
+  (`newTaskText` getter, `setNewTaskText()`, `addTask()`); View only renders
+  and calls ViewModel.
+- Example 14: `tasks.unshift()` instead of `push()` so newest tasks appear at
+  the top (descending order).
+- Example 14 test: `repo.toggle(1)` assertion uses `find((t) => t.id === 1)`
+  instead of index `[0]` since `unshift` reorders the array.
+- Example 14 test: `addTask()` test calls `setNewTaskText("VM task")` first
+  since `addTask()` reads from ViewModel state, not an argument.
+- Example 14: `document.createComponent(() => ...)` no longer declares the
+  unused `rerender` parameter.
+- `runTests()` called after `setChildren()` mounts the view to DOM, so
+  `view.rerender()` via subscription does not fail on a detached node.
 
 ## [1.7.3] - 2026-11-26
 
