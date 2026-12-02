@@ -6,6 +6,29 @@ This project follows semantic versioning principles.
 
 ---
 
+## [1.7.5] - 2026-12-02
+
+### Added
+
+- `document.createElement("tag")` now returns a lazy `ElementBuilder` (`node === null`)
+  until `.toNode()` is called, so elements are built as pure descriptors without
+  touching the DOM until reconciliation materializes them — avoiding unnecessary
+  DOM creation and mutation.
+- `document.hydrateElement(existingNode, props, ...children)` for explicit
+  non-destructive hydration of server-rendered DOM markup. Preserves server
+  children not described in the virtual tree.
+- Extracted `applyElementProps()` helper shared by `elementBuilder` and
+  `hydrateElement`.
+- Example 15: Lazy element creation mounted on `examples/index.html` (demo 15,
+  `lazy-app`, snippet) with `.lazy-surface` CSS.
+- Browser test runner now uses synchronous `harness.doneSync()` so
+  `--dump-dom` captures `<pre id="test-results">` before the snapshot.
+
+### Removed
+
+- Obsolete `examples/_experiments/_01` through `_05` directories
+  (engine, examples, compiled output, styles, index files).
+
 ## [1.7.4] - 2026-11-28
 
 ### Added
