@@ -8,25 +8,27 @@
 <body>
   <h1 id="status">Running...</h1>
   <script src="./harness.js"></script>
-  <script type="module">
+  <script>
     const params = new URLSearchParams(location.search);
     const spec = params.get("spec");
     const status = document.getElementById("status");
+
     if (!spec) {
       status.textContent = "Missing ?spec=";
       harness.record(false, "spec param", "No spec provided");
-      await harness.done();
+      harness.doneSync();
     } else {
       status.textContent = "Running " + spec;
-      try {
-        await import("./specs/" + spec + ".spec.js");
-        await harness.done();
-        status.textContent = document.title;
-      } catch (err) {
-        harness.record(false, "load " + spec, err && (err.stack || err.message || String(err)));
-        await harness.done();
-        status.textContent = "FAIL load";
-      }
+      const s = document.createElement("script");
+      s.type = "module";
+      s.src = "./specs/" + spec + ".spec.js";
+      s.onload = () => {
+        // Spec module fully loaded: imports resolved, tests registered via
+        // harness.test(). Run doneSync() synchronously so <pre id="test-results">
+        // and document.title are populated before the browser's dump-dom snapshot.
+        harness.doneSync();
+      };
+      document.head.appendChild(s);
     }
   </script>
 </body>

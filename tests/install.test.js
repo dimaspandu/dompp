@@ -31,7 +31,7 @@ test("installed API can build, mount, and rerender components", () => {
   const env = createDOMEnv();
   installDOMPP(env.document);
   const { document } = env;
-  const root = document.createElement("div");
+  const root = document.createElement("div").toNode();
   document.body.appendChild(root);
 
   let count = 0;

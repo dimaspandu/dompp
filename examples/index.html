@@ -217,6 +217,17 @@
           <pre><code data-demo="14" class="language-javascript"></code></pre>
         </details>
       </article>
+      <article>
+        <span class="tag">15 · LAZY INIT</span>
+        <h2>Lazy element creation</h2>
+        <p><code>document.createElement("tag")</code> now returns an <code>ElementBuilder</code> with <code>node === null</code> — no live DOM node is created until <code>.toNode()</code> is called.</p>
+        <p>Inside <code>document.createComponent</code> rerender callbacks, elements are built as pure descriptors without touching the DOM. On every rerender, nodes are only materialized when reconciliation actually needs them, avoiding unnecessary DOM creation and mutation.</p>
+        <div id="lazy-app" class="demo-surface lazy-surface"></div>
+        <details class="snippet">
+          <summary>View code</summary>
+          <pre><code data-demo="15" class="language-javascript"></code></pre>
+        </details>
+      </article>
     </div>
   </main>
 
@@ -251,6 +262,7 @@
     await mountDemo("12",  "cross-update-app", "12.compiled.js");
     await mountDemo("13",  "children-app",    "13.compiled.js");
     await mountDemo("14",  "layered-app",     "14.compiled.js");
+    await mountDemo("15",  "lazy-app",        "15.compiled.js");
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
   <script type="module">
@@ -291,6 +303,7 @@
     await loadSnippet("12",   "12.jsx");
     await loadSnippet("13",   "13.jsx");
     await loadSnippet("14",   "14.jsx");
+    await loadSnippet("15",   "15.jsx");
   </script>
 </body>
 </html>

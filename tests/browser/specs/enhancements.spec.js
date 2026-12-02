@@ -6,7 +6,7 @@ const { test, equal, ok, deepEqual } = harness;
 function freshEnv() {
   const builders = createBuilders(document);
   installEnhancements(builders);
-  const root = document.createElement("div");
+  const root = document.createElement("div").toNode();
   document.body.appendChild(root);
   return { ...builders, root };
 }
@@ -14,7 +14,7 @@ function freshEnv() {
 test("Element prototype setters are installed and chainable", async () => {
   const { root } = freshEnv();
   let clicked = 0;
-  const el = document.createElement("button");
+  const el = document.createElement("button").toNode();
 
   const r1 = el.setAttributes({ id: "b", "data-x": "1", disabled: false });
   const r2 = el.setStyles({ color: "red", marginTop: "2px" });
@@ -104,10 +104,12 @@ test("document.createElement override routes function/adoption/props/children to
   equal(fromFn.toNode().tagName.toLowerCase(), "section");
   equal(fromFn.toNode().textContent, "hi");
 
-  const nativeEl = document.createElement("span");
-  equal(nativeEl.nodeType, 1);
-  equal(nativeEl.tagName.toLowerCase(), "span");
-  ok(!(nativeEl instanceof ElementBuilder));
+  // createElement("span") with no props/children returns a lazy ElementBuilder,
+  // not a live DOM node. Native path is reserved for { is } option only.
+  const lazySpan = document.createElement("span");
+  ok(lazySpan instanceof ElementBuilder);
+  equal(lazySpan.node, null);
+  equal(lazySpan.struct.tag, "span");
 
   const withProps = document.createElement("p", { className: "x", "data-a": "1" });
   ok(withProps instanceof ElementBuilder);
@@ -121,7 +123,7 @@ test("document.createElement override routes function/adoption/props/children to
 
 test("document.createElement adopts an existing element node", async () => {
   freshEnv();
-  const existing = document.createElement("div");
+  const existing = document.createElement("div").toNode();
   existing.innerHTML = "<span>hi</span>";
   document.body.appendChild(existing);
   const adopted = document.createElement(existing, { "data-owned": "yes" },
@@ -135,11 +137,11 @@ test("document.createElement adopts an existing element node", async () => {
 test("document.hydrateElement adopts existing node and preserves undescribed server children", async () => {
   freshEnv();
   // Manually build server-rendered markup.
-  const list = document.createElement("ul");
+  const list = document.createElement("ul").toNode();
   list.setAttribute("id", "list");
-  const li1 = document.createElement("li");
+  const li1 = document.createElement("li").toNode();
   li1.textContent = "server item 1";
-  const li2 = document.createElement("li");
+  const li2 = document.createElement("li").toNode();
   li2.textContent = "server item 2";
   list.appendChild(li1);
   list.appendChild(li2);
@@ -162,7 +164,7 @@ test("document.hydrateElement adopts existing node and preserves undescribed ser
 
 test("document.hydrateElement applies props to the adopted node", async () => {
   freshEnv();
-  const target = document.createElement("div");
+  const target = document.createElement("div").toNode();
   target.setAttribute("id", "target");
   target.textContent = "original";
   document.body.appendChild(target);

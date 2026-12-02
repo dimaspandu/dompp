@@ -109,12 +109,13 @@ export function installDocumentEnhancements(builders) {
       return el;
     }
 
-    // JSX without props passes (tag, null, ...children).
-    if (rest.length > 0) {
-      return b.elementBuilder(tagName, options, ...rest);
+    // Preserve native behavior for { is } option; everything else goes through
+    // the lazy ElementBuilder so no live DOM node is created until toNode() is called.
+    if (options && typeof options === "object" && "is" in options) {
+      return originalCreateElement.call(this, tagName, options, ...rest);
     }
 
-    return originalCreateElement.call(this, tagName, options, ...rest);
+    return b.elementBuilder(tagName, options, ...rest);
   };
 
   // Explicit hydration: attach to server-rendered DOM without destroying

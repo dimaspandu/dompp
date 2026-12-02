@@ -15,7 +15,7 @@ test("installEnhancements + builders work with real browser document", async () 
   equal(typeof builders.ComponentBuilder, "function");
   equal(typeof builders.componentBuilder, "function");
 
-  const root = document.createElement("div");
+  const root = document.createElement("div").toNode();
   document.body.appendChild(root);
 
   let count = 0;
@@ -32,7 +32,7 @@ test("installEnhancements + builders work with real browser document", async () 
 test("cross-component rerender works in browser via enhancements", async () => {
   const builders = createBuilders(document);
   installEnhancements(builders);
-  const root = document.createElement("div");
+  const root = document.createElement("div").toNode();
   document.body.appendChild(root);
 
   let a = 0;

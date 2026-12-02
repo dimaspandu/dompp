@@ -90,20 +90,37 @@ function runBrowser(executable, url, userDataDir, timeoutMs = 60000) {
 
 function extractResults(dom) {
   const match = dom.match(/<pre id="test-results">([\s\S]*?)<\/pre>/);
-  if (!match) return null;
+  if (match) {
+    const text = match[1]
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&amp;/g, "&");
 
-  const text = match[1]
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&");
-
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
+    try {
+      return JSON.parse(text);
+    } catch {
+      return null;
+    }
   }
+
+  // Fallback: --dump-dom may capture the DOM before harness.doneSync() writes
+  // the <pre id="test-results"> element, but doneSync() also updates
+  // document.title with the PASS/FAIL summary. Parse that as a fallback.
+  const titleMatch = dom.match(/<title>(?:FAIL |PASS )?(\d+)\/(\d+)<\/title>/);
+  if (titleMatch) {
+    const passed = parseInt(titleMatch[1], 10);
+    const total = parseInt(titleMatch[2], 10);
+    return {
+      total,
+      passed,
+      failed: total - passed,
+      results: [], // no per-test detail available from title alone
+    };
+  }
+
+  return null;
 }
 
 async function main() {

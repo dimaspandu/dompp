@@ -10,7 +10,7 @@ function setup() {
   const builders = createBuilders(env.document);
   installEnhancements(builders);
   const { document, Event } = env;
-  const root = document.createElement("div");
+  const root = document.createElement("div").toNode();
   root.setAttribute("id", "root");
   document.body.appendChild(root);
   return { ...env, ...builders, root, Event };
@@ -19,7 +19,7 @@ function setup() {
 test("Element prototype setters are installed and chainable", () => {
   const { document, root, Event } = setup();
   let clicked = 0;
-  const el = document.createElement("button");
+  const el = document.createElement("button").toNode();
 
   const r1 = el.setAttributes({ id: "b", "data-x": "1", disabled: false });
   const r2 = el.setStyles({ color: "red", marginTop: "2px" });
@@ -110,16 +110,15 @@ test("document.createElement override routes function/adoption/props/children to
   assert.equal(fromFn.toNode().textContent, "hi");
 
   // existing element adoption
-  const existing = document.createElement("div", null); // native path first? after install createElement overridden
+  const existing = document.createElement("div", null).toNode();
   // create a native-like element via prototype chain not necessary; use real element instance
-  const node = new (Object.getPrototypeOf(existing.toNode ? existing.toNode() : existing).constructor)("div");
-  // Easier: create via stored behavior - but after install createElement("div", null) with no children and null props goes native only when options null and no rest; our call above with (div,null) -> options null, rest empty => native createElement called returning real element? Let's test explicitly:
-  const nativeEl = Object.getPrototypeOf(document).createElement.call(
-    // can't easily get original; instead test by installing on fresh env manually
-    document, "span"
-  );
-  // nativeEl from overridden createElement without props/children: ("span") no options, rest empty => original called
-  assert.equal(nativeEl.tagName, "SPAN");
+  const node = new (Object.getPrototypeOf(existing).constructor)("div");
+  // createElement("span") with no props/children now returns a lazy ElementBuilder,
+  // not a live DOM node. Native path is reserved for { is } option only.
+  const lazySpan = document.createElement("span");
+  assert.ok(lazySpan instanceof ElementBuilder);
+  assert.equal(lazySpan.node, null);
+  assert.equal(lazySpan.struct.tag, "span");
 
   // plain props object (no children array/rest beyond)
   const withProps = document.createElement("p", { className: "x", "data-a": "1" });
@@ -132,17 +131,21 @@ test("document.createElement override routes function/adoption/props/children to
   assert.equal(jsxLike.toNode().textContent, "ac");
 });
 
-test("document.createElement preserves native behavior for no-arg/primitive options", () => {
+test("document.createElement returns lazy ElementBuilder for no-arg/primitive options", () => {
   const env = createDOMEnv();
   const builders = createBuilders(env.document);
-  // call native before override reference captured? install captures originalCreateElement at call time
   installEnhancements(builders);
   const { document } = env;
+  const { ElementBuilder } = builders;
   const plain = document.createElement("div");
-  // should be a real element node, not ElementBuilder
-  assert.equal(plain.nodeType, 1);
-  assert.equal(plain.tagName, "DIV");
-  assert.equal(typeof plain.setAttribute, "function");
+  // should be a lazy ElementBuilder, not a real element node yet
+  assert.ok(plain instanceof ElementBuilder);
+  assert.equal(plain.node, null);
+  assert.equal(plain.struct.tag, "div");
+  const node = plain.toNode();
+  assert.equal(node.nodeType, 1);
+  assert.equal(node.tagName, "DIV");
+  assert.equal(typeof node.setAttribute, "function");
 });
 
 test("createElement with { is } option is passed to native createElement", () => {
@@ -165,11 +168,11 @@ test("createElement with { is } option is passed to native createElement", () =>
 test("document.hydrateElement adopts existing node and preserves undescribed server children", () => {
   const { document, root } = setup();
   // Manually build server-rendered markup (fake DOM has no innerHTML parser).
-  const list = document.createElement("ul");
+  const list = document.createElement("ul").toNode();
   list.setAttribute("id", "list");
-  const li1 = document.createElement("li");
+  const li1 = document.createElement("li").toNode();
   li1.textContent = "server item 1";
-  const li2 = document.createElement("li");
+  const li2 = document.createElement("li").toNode();
   li2.textContent = "server item 2";
   list.appendChild(li1);
   list.appendChild(li2);
@@ -193,7 +196,7 @@ test("document.hydrateElement adopts existing node and preserves undescribed ser
 
 test("document.hydrateElement applies props to the adopted node", () => {
   const { document, root } = setup();
-  const target = document.createElement("div");
+  const target = document.createElement("div").toNode();
   target.setAttribute("id", "target");
   target.textContent = "original";
   root.appendChild(target);

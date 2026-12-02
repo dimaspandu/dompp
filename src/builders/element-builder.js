@@ -15,6 +15,8 @@ export function createElementBuilder(doc = globalThis.document) {
   const Node = win.Node || globalThis.Node;
   const URL = win.URL || globalThis.URL;
   const document = doc;
+  const originalCreateElement = doc.createElement;
+  const originalCreateElementNS = doc.createElementNS;
 
 // SVG elements need their namespace when they are created.
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -430,8 +432,8 @@ ElementBuilder.prototype._createNode = function() {
   }
 
   this.node = svgOnlyTags.has(this.struct.tag)
-    ? document.createElementNS(SVG_NS, this.struct.tag)
-    : document.createElement(this.struct.tag);
+    ? originalCreateElementNS.call(document, SVG_NS, this.struct.tag)
+    : originalCreateElement.call(document, this.struct.tag);
 
   this.setAttributes(this.struct.attributes);
   this.setStyles(this.struct.styles);
