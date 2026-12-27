@@ -238,6 +238,16 @@
           <pre><code data-demo="16" class="language-javascript"></code></pre>
         </details>
       </article>
+      <article>
+        <span class="tag">17 · STATEFUL BUBBLE</span>
+        <h2>Stateful child inside a fragment-rendering parent</h2>
+        <p>The child bubble updates from its own listener. Parent controls rerender the wrapper into loading, error, or ready fragments. Return to Ready to observe how the child behaves after its parent removes and restores that subtree.</p>
+        <div id="stateful-bubble-app" class="demo-surface stateful-bubble-surface"></div>
+        <details class="snippet">
+          <summary>View code</summary>
+          <pre><code data-demo="17" class="language-javascript"></code></pre>
+        </details>
+      </article>
     </div>
   </main>
 
@@ -274,6 +284,7 @@
     await mountDemo("14",  "layered-app",     "14.compiled.js");
     await mountDemo("15",  "lazy-app",        "15.compiled.js");
     await mountDemo("16",  "parent-local-app", "16.compiled.js");
+    await mountDemo("17",  "stateful-bubble-app", "17.compiled.js");
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
   <script type="module">
@@ -316,6 +327,7 @@
     await loadSnippet("14",   "14.jsx");
     await loadSnippet("15",   "15.jsx");
     await loadSnippet("16",   "16.jsx");
+    await loadSnippet("17",   "17.jsx");
   </script>
 </body>
 </html>
