@@ -819,3 +819,55 @@ code {
   color: #64748b;
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
 }
+
+.parent-local-surface {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid #dbeafe;
+  border-radius: 16px;
+  background: #fff;
+  color: #0f172a;
+}
+
+.parent-local-surface h3,
+.parent-local-surface p {
+  margin: 0;
+}
+
+.parent-local-copy,
+.parent-local-status {
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.parent-local-branch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  background: #eff6ff;
+}
+
+.parent-local-branch span {
+  color: #475569;
+  font-size: 13px;
+}
+
+.parent-local-button {
+  align-self: flex-start;
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 14px;
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}

@@ -228,6 +228,16 @@
           <pre><code data-demo="15" class="language-javascript"></code></pre>
         </details>
       </article>
+      <article>
+        <span class="tag">16 · LOCAL VS PARENT UPDATE</span>
+        <h2>Local stateful update vs parent setChildren</h2>
+        <p>Compare two update paths: ViewModel listeners rerender only the local component, while count 10 calls <code>app.setChildren(view)</code> with the same saved parent view. The status reports the state value separately from the value rendered by the local component.</p>
+        <div id="parent-local-app" class="demo-surface parent-local-surface"></div>
+        <details class="snippet">
+          <summary>View code</summary>
+          <pre><code data-demo="16" class="language-javascript"></code></pre>
+        </details>
+      </article>
     </div>
   </main>
 
@@ -263,6 +273,7 @@
     await mountDemo("13",  "children-app",    "13.compiled.js");
     await mountDemo("14",  "layered-app",     "14.compiled.js");
     await mountDemo("15",  "lazy-app",        "15.compiled.js");
+    await mountDemo("16",  "parent-local-app", "16.compiled.js");
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
   <script type="module">
@@ -304,6 +315,7 @@
     await loadSnippet("13",   "13.jsx");
     await loadSnippet("14",   "14.jsx");
     await loadSnippet("15",   "15.jsx");
+    await loadSnippet("16",   "16.jsx");
   </script>
 </body>
 </html>
