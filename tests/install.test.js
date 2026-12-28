@@ -10,7 +10,7 @@ test("installDOMPP installs enhancements and returns versioned API", () => {
   const env = createDOMEnv();
   const api = installDOMPP(env.document);
 
-  assert.equal(api.version, "1.7.5");
+  assert.equal(api.version, "1.7.6");
   assert.equal(typeof api.ElementBuilder, "function");
   assert.equal(typeof api.elementBuilder, "function");
   assert.equal(typeof api.ComponentBuilder, "function");

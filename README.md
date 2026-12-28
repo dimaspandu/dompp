@@ -322,7 +322,7 @@ npm run test:browser
 
 ## Documentation
 
-- Architecture and diagrams: `docs/architecture/README.md`
+- Architecture and diagrams: `docs/README.md`
 - Project website: [https://dompp.digital/](https://dompp.digital/)
 
 ## Project Status

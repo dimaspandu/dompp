@@ -6,7 +6,7 @@ export function installDOMPP(doc = globalThis.document) {
   installEnhancements(builders);
 
   return {
-    version: "1.7.5",
+    version: "1.7.6",
     ...builders,
   };
 }

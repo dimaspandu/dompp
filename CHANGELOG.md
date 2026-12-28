@@ -6,6 +6,20 @@ This project follows semantic versioning principles.
 
 ---
 
+## [1.7.6] - 2026-12-28
+
+### Added
+
+- Examples 16 and 17 demonstrate local stateful component rerenders and parent
+  rerenders, including nested stateful content inside a fragment.
+
+### Fixed
+
+- Repeated builder installation now behaves consistently.
+- Browser test results are captured reliably by the test runner.
+- Updated the README documentation link to point to the existing documentation
+  index.
+
 ## [1.7.5] - 2026-12-02
 
 ### Added
