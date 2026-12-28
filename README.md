@@ -236,7 +236,9 @@ const card = document.createElement(
 document.getElementById("app").setChildren(card);
 ```
 
-The exact generated output depends on the JSX transform and its configuration. See `examples/03-jsx-and-adoption/` for the project's working JSX setup.
+The exact generated output depends on the JSX transform and its configuration.
+See examples/demos/02.jsx for a working JSX example and helpers/compileJSX.js for
+the project's JSX transform.
 
 For SVG elements, use the appropriate namespace-aware creation path. See the example implementation for the project's current approach.
 
@@ -262,27 +264,30 @@ The builder layer (`elementBuilder`, `componentBuilder`, and related utilities) 
 
 ## Examples
 
-The `examples/` directory contains a single-page guided tour under `examples/index.html` with 12 progressive examples. Example source files live under `examples/demos/`:
+The examples directory contains a guided tour in examples/index.html. It has 17
+numbered sections and 18 demo modules because section 01 contains both 01.0 and
+01.1. Source files live under examples/demos/:
 
-1. **01.0 · Basic DOM** — create and update real DOM nodes with chainable setters.
-2. **01.1 · Basic DOM + Reconciliation** — replace children and let reconciliation patch the tree.
-3. **02 · Basic DOM + JSX** — same direct-mutation foundation expressed with JSX.
-4. **03 · Component** — component boundaries, explicit `.rerender()`, DOM-aware reconciliation.
-5. **04 · MVVM** — ViewModel-owned state with subscriber-driven rerenders.
-6. **05 · Local Stateful in Stateless** — keep a stateful subtree inside a larger stateless view.
-7. **06 · Conditional Rendering** — add/remove subtrees by returning `null`.
-8. **07 · Keyed List** — stable keys preserve item identity across append, prepend, reverse, remove.
-9. **08 · Fragments and Arrays** — `<fragment>` wrapper vs `<>...</>` inlined arrays vs `document.createDocumentFragment(...)`.
-10. **09 · Keyed List in Fragment** — keyed list produced inside an inlined fragment array.
-11. **10 · Server DOM Adoption** — `document.hydrateElement()` on server-rendered markup (non-destructive).
-12. **11 · Reactive Server Messenger** — adopt server markup then rerender reactively with `document.hydrateElement()`.
-12. **12 · Cross-Component Update** — components rerender each other directly via `.rerender()` references.
+1. **01.0 - Basic DOM** - create and update DOM nodes with chainable setters.
+2. **01.1 - Basic DOM + Reconciliation** - update children and patch matching nodes.
+3. **02 - Basic DOM + JSX** - express the same DOM construction with JSX.
+4. **03 - Component** - render a component and call .rerender().
+5. **04 - MVVM** - notify a component when ViewModel state changes.
+6. **05 - Local Stateful in Stateless** - update one stateful subtree inside a larger view.
+7. **06 - Conditional Rendering** - add or remove a subtree during rerender.
+8. **07 - Keyed List** - preserve node identity as list items move.
+9. **08 - Fragments and Arrays** - compare wrapper elements and fragment child arrays.
+10. **09 - Keyed List in Fragment** - reconcile keyed items inside a fragment.
+11. **10 - Server DOM Adoption** - adopt existing markup with hydrateElement().
+12. **11 - Reactive Server Messenger** - update adopted server markup from a component.
+13. **12 - Cross-Component Update** - trigger another component rerender.
+14. **13 - Component Children** - pass children to function components.
+15. **14 - Clean Architecture** - separate repository, ViewModel, and view layers.
+16. **15 - Lazy Init** - create element descriptors before DOM nodes.
+17. **16 - Local vs Parent Update** - compare local rerender with parent setChildren().
+18. **17 - Stateful Bubble** - rerender a local fragment inside a parent that changes branches.
 
-Browse `examples/index.html` or run the local development server as described below.
-
-## Experiments
-
-`examples/_experiments/` contains experimental engine and adapter work. These experiments may explore JSX, fragments, components, adoption, or guided tours beyond the documented example set. They are not part of the stable progressive examples.
+Build compiled JSX files for static hosting with npm run build.
 
 ## Local Development
 

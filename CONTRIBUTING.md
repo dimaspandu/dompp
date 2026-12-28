@@ -2,405 +2,57 @@
 
 Thanks for contributing to DOMPP.
 
-DOMPP is intentionally designed as a lightweight native DOM enhancement layer focused on:
+DOMPP is a lightweight enhancement layer around the browser DOM. Contributions should keep the APIs explicit, the runtime small, and behavior close to native DOM operations.
 
-* deterministic mutation
-* minimal abstraction
-* explicit behavior
-* native platform APIs
-* progressive capability
+## Project principles
 
-Before contributing, please understand the core philosophy of the project.
+Prefer direct and predictable behavior. DOMPP provides chainable setters, component boundaries, and DOM-aware reconciliation while continuing to use real DOM nodes.
 
----
+Avoid adding hidden scheduling, implicit dependency tracking, or abstractions that make ordinary DOM behavior difficult to follow. Keep optional behavior opt-in and preserve the existing public APIs unless a change is intentional and documented.
 
-# Philosophy First
+## Source structure
 
-DOMPP is not intended to become:
+The current source is organized by responsibility:
 
-* a virtual DOM framework
-* a template compiler
-* a JSX-first runtime
-* a hidden reconciliation engine
-* a framework abstraction over the browser
+- src/builders contains element and component builders, child normalization, and reconciliation.
+- src/enhancements installs the document, element, and fragment APIs.
+- src/install assembles builders and installs the enhancements.
+- src/index.js exposes createDOMPP and installs the browser global when a window is available.
 
-DOMPP should remain:
+Unit tests live in tests. Real-browser specs and their existing harness live in tests/browser. Guided examples live in examples/demos, with the page wiring in examples/index.html.
 
-```txt
-native DOM
-+
-small chainable setters
-+
-optional reactivity
-```
+## Code style
 
-When proposing features, ask:
+- Indent JavaScript, JSX, and JSON with two spaces.
+- Break long expressions and calls across lines when that makes their structure easier to scan.
+- Keep comments in English. Add a comment only when it explains non-obvious behavior, a constraint, or a reason that is not clear from the code.
+- Prefer updating the smallest relevant area over reformatting unrelated files.
+- Keep generated compiled demo files synchronized with their JSX source by running npm run build.
 
-> Does this still feel like direct DOM programming?
+## DOM and component behavior
 
-If the answer becomes unclear, the feature may not belong in core DOMPP.
+Use native DOM elements as the main programming model. Use setters such as setChildren, setText, setStyles, setAttributes, and setEvents for supported mutations.
 
----
+Use createComponent when a subtree needs an explicit rerender boundary. Keep application state in ordinary JavaScript or a ViewModel, then connect updates through explicit listeners. Preserve the distinction between createElement adoption, which reconciles described children, and hydrateElement, which keeps undescribed server children.
 
-# Core Principles
+When changing prototype enhancements, check installation idempotency and behavior across documents. Do not replace existing native methods or add unrelated global mutations.
 
-## Prefer Explicit Behavior
+## Examples
 
-Avoid:
+Each example should make its behavior easy to observe and explain one main idea. Preserve existing demo IDs and mounting behavior when adding examples. Keep JSX source and compiled output aligned.
 
-* hidden mutation
-* implicit reconciliation
-* automatic diffing
-* magical optimizations
-* invisible runtime behavior
+The examples are numbered in examples/demos. The first section contains 01.0 and 01.1; subsequent examples continue through 17. Run npm run build to regenerate compiled output for static hosting.
 
-Prefer:
+## Testing
 
-* direct mutation
-* deterministic updates
-* transparent APIs
-* predictable execution flow
+Run the unit suite with npm test. It uses Node's built-in test runner and only discovers test files under tests.
 
----
+Run the real-browser suite separately with npm run test:browser. It uses the existing tests/browser harness and requires a Chromium-based browser. Set BROWSER to the browser executable path when automatic discovery does not find one.
 
-## Minimal Runtime Overhead
+When changing behavior, keep existing unit and browser specs passing. Add focused regression coverage for new behavior or a reproduced bug. Run npm run build when changing JSX demos.
 
-DOMPP intentionally avoids unnecessary abstraction.
+## Pull requests
 
-Do not introduce:
+For substantial changes, explain the motivation, behavior, compatibility impact, and how you verified the result. Keep the change focused and describe any known limitations.
 
-* runtime-heavy orchestration
-* unnecessary caching
-* deep dependency tracking
-* hidden schedulers
-* virtual DOM layers
-
-If developers want optimization logic, they should opt into it explicitly.
-
----
-
-## Native DOM First
-
-DOMPP extends native DOM prototypes.
-
-This means:
-
-```js
-document.createElement("div")
-```
-
-should remain the primary mental model.
-
-Avoid APIs that replace the browser platform with a framework-specific abstraction.
-
----
-
-# Architecture Guidelines
-
-DOMPP uses ESM modular architecture (current source layout: `src/1.2.0/`).
-
-Current structure:
-
-`	xt
-src/1.2.0/
-
-  context/
-  core/
-  install/
-  runtime/
-  setters/
-  utils/
-```
-
-Please keep responsibilities separated.
-
----
-
-## context/
-
-Contains DOM context builders.
-
-Examples:
-
-* createDomppContext
-* createDomppSetterContext
-
-These should remain:
-
-* stateless
-* predictable
-* side-effect free
-
----
-
-## runtime/
-
-Contains:
-
-* state runtime
-* fine-grained signals
-* wrappers
-* scheduling
-
-Runtime modules should remain:
-
-* lightweight
-* isolated
-* composable
-
-Avoid tightly coupling runtimes together.
-
----
-
-## setters/
-
-Contains chainable DOM setters.
-
-Examples:
-
-* setText
-* setChildren
-* setStyles
-* setAttributes
-* setEvents
-* setState
-* setEnhancement
-
-Setter modules should:
-
-* mutate directly
-* avoid hidden logic
-* stay deterministic
-* avoid framework-like behavior
-
----
-
-## utils/
-
-Utility modules should remain:
-
-* pure
-* isolated
-* independently testable
-
----
-
-# Prototype Safety
-
-DOMPP extends native prototypes globally.
-
-This is powerful but sensitive.
-
-Rules:
-
-* Never override existing native methods
-* Use collision-resistant names
-* Keep setters deterministic
-* Avoid modifying browser behavior
-* Avoid non-standard side effects
-
-Prototype extensions must always remain safe and predictable.
-
----
-
-# Reactive Runtime Guidelines
-
-DOMPP currently supports:
-
-* stateful runtime (`setState`)
-* fine-grained signals (`createSignal`)
-
-These systems are intentionally optional.
-
-Do not make:
-
-* signals mandatory
-* reactive runtime unavoidable
-* mutation dependent on framework scheduling
-
-DOMPP must continue working as plain native DOM enhancement.
-
----
-
-# Fine-Grained Signals
-
-Signals are designed to be:
-
-* lightweight
-* opt-in
-* explicit
-* granular
-
-Avoid introducing:
-
-* implicit subscriptions
-* compiler-dependent behavior
-* hidden dependency transforms
-* automatic reactive graph mutation
-
-The signal runtime should remain understandable from source code inspection alone.
-
----
-
-# Existing DOM Enhancement
-
-`setEnhancement()` exists to support:
-
-* server-rendered HTML
-* static HTML assimilation
-* progressive enhancement
-* hydration-like patterns
-
-Without:
-
-* virtual DOM hydration
-* subtree recreation
-* reconciliation engines
-
-Please preserve this philosophy.
-
----
-
-# Examples
-
-Examples are extremely important in DOMPP.
-
-Each example should:
-
-* focus on one concept
-* remain short
-* remain understandable
-* demonstrate a single architectural idea
-
-Avoid examples that:
-
-* combine too many concepts
-* obscure native DOM behavior
-* introduce unnecessary complexity
-
----
-
-# Example Naming
-
-Examples use numeric ordering:
-
-```txt
-01-basic-text
-02-basic-styles
-03-basic-attributes
-```
-
-Please preserve this convention.
-
----
-
-# Running Local Dev Server
-
-Run the local development server:
-
-```bash
-node server.js
-```
-
-Open:
-
-```txt
-http://localhost:5173
-```
-
----
-
-# Testing
-
-DOMPP intentionally uses:
-
-* native Node.js test runner
-* native ESM
-* minimal tooling
-* zero test framework dependencies
-
-Run tests:
-
-```bash
-npm test
-```
-
-or:
-
-```bash
-node --test
-```
-
----
-
-# Testing Philosophy
-
-Focus tests on:
-
-* pure runtime logic
-* utilities
-* signals
-* scheduling
-* deterministic mutation behavior
-
-Browser behavior can be validated through:
-
-* examples
-* manual integration testing
-
-Avoid introducing heavyweight testing stacks unless absolutely necessary.
-
----
-
-# Pull Requests
-
-Before opening large architectural PRs:
-
-* explain the motivation
-* explain tradeoffs
-* explain runtime implications
-* explain compatibility concerns
-
-DOMPP values architectural clarity over feature quantity.
-
----
-
-# Feature Discussions
-
-Good contribution areas:
-
-* runtime ergonomics
-* scheduling strategies
-* memory behavior
-* fine-grained runtime improvements
-* enhancement patterns
-* documentation
-* educational examples
-* performance investigation
-
-Potentially problematic areas:
-
-* template compilers
-* hidden diffing
-* framework-like abstractions
-* magical APIs
-* excessive runtime orchestration
-
----
-
-# Final Note
-
-DOMPP is intentionally small.
-
-A feature being technically possible does not automatically mean it belongs in core.
-
-The project prioritizes:
-
-* clarity
-* explicitness
-* native mental models
-* predictable behavior
-* architectural simplicity
-
-Please help preserve that direction.
-
+DOMPP values clarity, explicit behavior, native platform APIs, and predictable updates. Please help preserve that direction.

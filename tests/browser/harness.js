@@ -1,5 +1,7 @@
-﻿(function () {
+(function () {
   const results = [];
+  const pendingTests = [];
+  const createNativeElement = document.createElement.bind(document);
 
   function record(ok, name, detail) {
     results.push({ ok, name, detail: detail || "" });
@@ -11,21 +13,30 @@
 
   function equal(actual, expected, message) {
     if (actual !== expected) {
-      throw new Error((message ? message + ": " : "") + "expected " + String(expected) + " but got " + String(actual));
+      throw new Error(
+        (message ? message + ": " : "") +
+          "expected " + String(expected) + " but got " + String(actual)
+      );
     }
   }
 
   function notEqual(actual, expected, message) {
     if (actual === expected) {
-      throw new Error((message ? message + ": " : "") + "expected values to differ, both " + String(actual));
+      throw new Error(
+        (message ? message + ": " : "") +
+          "expected values to differ, both " + String(actual)
+      );
     }
   }
 
   function deepEqual(actual, expected, message) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-      throw new Error((message ? message + ": " : "") + "expected " + e + " but got " + a);
+    const actualJson = JSON.stringify(actual);
+    const expectedJson = JSON.stringify(expected);
+    if (actualJson !== expectedJson) {
+      throw new Error(
+        (message ? message + ": " : "") +
+          "expected " + expectedJson + " but got " + actualJson
+      );
     }
   }
 
@@ -34,48 +45,74 @@
   }
 
   function throws(fn, message) {
-    let threw = false;
+    let didThrow = false;
     try {
       fn();
     } catch (_) {
-      threw = true;
+      didThrow = true;
     }
-    if (!threw) throw new Error(message || "Expected function to throw");
+    if (!didThrow) throw new Error(message || "Expected function to throw");
   }
 
-  // Run tests synchronously. Test functions that return a promise (async
-  // functions) are invoked and the promise is ignored — all browser specs
-  // avoid await except two in install.spec.js which are rewritten to use
-  // window.DOMPP instead of dynamic imports.
   function test(name, fn) {
     try {
-      fn();
+      const result = fn();
+      if (result && typeof result.then === "function") {
+        pendingTests.push(
+          Promise.resolve(result).then(
+            () => record(true, name),
+            (err) =>
+              record(false, name, err && (err.stack || err.message || String(err)))
+          )
+        );
+        return;
+      }
+
       record(true, name);
     } catch (err) {
       record(false, name, err && (err.stack || err.message || String(err)));
     }
   }
 
-  function doneSync() {
+  function publishResults() {
     const summary = {
       total: results.length,
-      passed: results.filter((r) => r.ok).length,
-      failed: results.filter((r) => !r.ok).length,
+      passed: results.filter((result) => result.ok).length,
+      failed: results.filter((result) => !result.ok).length,
       results,
     };
     window.__TEST_RESULTS__ = summary;
-    if (document && document.body) {
-      let pre = document.getElementById("test-results");
-      if (!pre) {
-        pre = document.createElement("pre");
-        pre.id = "test-results";
-        document.body.appendChild(pre);
-      }
-      pre.textContent = JSON.stringify(summary, null, 2);
+    let pre = document.getElementById("test-results");
+    if (!pre) {
+      pre = createNativeElement("pre");
+      pre.id = "test-results";
+      document.body.appendChild(pre);
     }
-    document.title = (summary.failed ? "FAIL " : "PASS ") + summary.passed + "/" + summary.total;
+    pre.textContent = JSON.stringify(summary, null, 2);
+    document.title =
+      (summary.failed ? "FAIL " : "PASS ") + summary.passed + "/" + summary.total;
     return summary;
   }
 
-  window.harness = { test, assert, equal, notEqual, deepEqual, ok, throws, doneSync, record };
+  function doneSync() {
+    return publishResults();
+  }
+
+  async function done() {
+    await Promise.all(pendingTests);
+    return publishResults();
+  }
+
+  window.harness = {
+    test,
+    assert,
+    equal,
+    notEqual,
+    deepEqual,
+    ok,
+    throws,
+    done,
+    doneSync,
+    record,
+  };
 })();

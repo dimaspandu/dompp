@@ -10,7 +10,7 @@ test("installDOMPP installs enhancements and returns versioned API", () => {
   const env = createDOMEnv();
   const api = installDOMPP(env.document);
 
-  assert.equal(api.version, "1.6.8");
+  assert.equal(api.version, "1.7.5");
   assert.equal(typeof api.ElementBuilder, "function");
   assert.equal(typeof api.elementBuilder, "function");
   assert.equal(typeof api.ComponentBuilder, "function");
@@ -51,6 +51,21 @@ test("installDOMPP works with provided document (no global dependency)", () => {
   assert.ok(api);
   assert.equal(typeof env.document.createComponent, "function");
 });
+
+test(
+  "new builders keep native element creation after document enhancements are installed",
+  () => {
+    const env = createDOMEnv();
+    installEnhancements(createBuilders(env.document));
+
+    const builders = createBuilders(env.document);
+    installEnhancements(builders);
+    const element = env.document.createElement("div");
+
+    assert.ok(element instanceof builders.ElementBuilder);
+    assert.equal(element.toNode().nodeType, 1);
+  }
+);
 
 test("installEnhancements is idempotent for defineOn-guarded methods", () => {
   const env = createDOMEnv();

@@ -62,7 +62,7 @@ test("createDOMPP entry auto-installs window.DOMPP in browser", async () => {
   // src/index.js installs window.DOMPP on import in a windowed environment
   await import("/src/index.js");
   ok(window.DOMPP, "window.DOMPP should be set");
-  equal(window.DOMPP.version, "1.6.8");
+  equal(window.DOMPP.version, "1.7.5");
   equal(typeof window.DOMPP.elementBuilder, "function");
   equal(typeof window.DOMPP.componentBuilder, "function");
   equal(typeof window.DOMPP.ElementBuilder, "function");
@@ -71,7 +71,7 @@ test("createDOMPP entry auto-installs window.DOMPP in browser", async () => {
 test("installDOMPP return shape includes version and builder APIs", async () => {
   const { installDOMPP } = await import("/src/install/install-dompp.js");
   const api = installDOMPP(document);
-  equal(api.version, "1.6.8");
+  equal(api.version, "1.7.5");
   equal(typeof api.ElementBuilder, "function");
   equal(typeof api.elementBuilder, "function");
   equal(typeof api.ComponentBuilder, "function");

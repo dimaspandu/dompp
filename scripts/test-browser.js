@@ -2,6 +2,7 @@
 import { access, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { extractResults } from "./browser-test-results.js";
 import { withTestServer } from "../tests/helpers/server.js";
 
 const SPECS = ["element-builder", "component-builder", "enhancements", "install"];
@@ -88,41 +89,6 @@ function runBrowser(executable, url, userDataDir, timeoutMs = 60000) {
   });
 }
 
-function extractResults(dom) {
-  const match = dom.match(/<pre id="test-results">([\s\S]*?)<\/pre>/);
-  if (match) {
-    const text = match[1]
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&amp;/g, "&");
-
-    try {
-      return JSON.parse(text);
-    } catch {
-      return null;
-    }
-  }
-
-  // Fallback: --dump-dom may capture the DOM before harness.doneSync() writes
-  // the <pre id="test-results"> element, but doneSync() also updates
-  // document.title with the PASS/FAIL summary. Parse that as a fallback.
-  const titleMatch = dom.match(/<title>(?:FAIL |PASS )?(\d+)\/(\d+)<\/title>/);
-  if (titleMatch) {
-    const passed = parseInt(titleMatch[1], 10);
-    const total = parseInt(titleMatch[2], 10);
-    return {
-      total,
-      passed,
-      failed: total - passed,
-      results: [], // no per-test detail available from title alone
-    };
-  }
-
-  return null;
-}
-
 async function main() {
   const browser = await findBrowser();
   if (!browser) {
@@ -164,7 +130,12 @@ async function main() {
           for (const r of results.results || []) {
             if (!r.ok) {
               console.error(`  - ${r.name}`);
-              if (r.detail) console.error(`    ${String(r.detail).split("\n")[0]}`);
+              if (r.detail) {
+                const details = String(r.detail).split("\n").slice(0, 5);
+                for (const line of details) {
+                  console.error(`    ${line}`);
+                }
+              }
             }
           }
         } else {

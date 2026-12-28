@@ -1,3 +1,17 @@
+const nativeDocumentMethodsByDocument = new WeakMap();
+
+function getNativeDocumentMethods(doc) {
+  let methods = nativeDocumentMethodsByDocument.get(doc);
+  if (!methods) {
+    methods = {
+      createElement: doc.createElement,
+      createElementNS: doc.createElementNS,
+    };
+    nativeDocumentMethodsByDocument.set(doc, methods);
+  }
+  return methods;
+}
+
 /**
  * Foundation: ElementBuilder and elementBuilder factory.
  * Virtual element descriptors, DOM reconciliation, and node adoption.
@@ -15,8 +29,10 @@ export function createElementBuilder(doc = globalThis.document) {
   const Node = win.Node || globalThis.Node;
   const URL = win.URL || globalThis.URL;
   const document = doc;
-  const originalCreateElement = doc.createElement;
-  const originalCreateElementNS = doc.createElementNS;
+  const {
+    createElement: originalCreateElement,
+    createElementNS: originalCreateElementNS,
+  } = getNativeDocumentMethods(doc);
 
 // SVG elements need their namespace when they are created.
 const SVG_NS = "http://www.w3.org/2000/svg";

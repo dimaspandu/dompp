@@ -8,7 +8,7 @@
 <body>
   <h1 id="status">Running...</h1>
   <script src="./harness.js"></script>
-  <script>
+  <script type="module">
     const params = new URLSearchParams(location.search);
     const spec = params.get("spec");
     const status = document.getElementById("status");
@@ -19,16 +19,19 @@
       harness.doneSync();
     } else {
       status.textContent = "Running " + spec;
-      const s = document.createElement("script");
-      s.type = "module";
-      s.src = "./specs/" + spec + ".spec.js";
-      s.onload = () => {
-        // Spec module fully loaded: imports resolved, tests registered via
-        // harness.test(). Run doneSync() synchronously so <pre id="test-results">
-        // and document.title are populated before the browser's dump-dom snapshot.
-        harness.doneSync();
-      };
-      document.head.appendChild(s);
+      try {
+        await import("./specs/" + spec + ".spec.js");
+        status.textContent = "Loaded " + spec + "; waiting for results";
+        const summary = await harness.done();
+        status.textContent = "Complete: " + summary.passed + "/" + summary.total;
+      } catch (error) {
+        harness.record(
+          false,
+          "spec module",
+          error && (error.stack || error.message || String(error))
+        );
+        await harness.done();
+      }
     }
   </script>
 </body>
