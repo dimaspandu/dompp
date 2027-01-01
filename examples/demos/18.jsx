@@ -142,7 +142,7 @@ function createC(viewModel) {
 }
 
 function createWrapper(viewModel) {
-  return document.createComponent(() => {
+  const component = document.createComponent(() => {
     parentRenderCount++;
 
     const phaseControls = (
@@ -199,11 +199,12 @@ function createWrapper(viewModel) {
       </>
     );
   });
+
+  viewModel.addListener(() => component.rerender());
+  return component;
 }
 
 const wrapper = createWrapper(viewModel);
-
-viewModel.addListener(() => wrapper.rerender());
 
 const READY_DELAY_MS = 2000;
 

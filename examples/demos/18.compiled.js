@@ -111,7 +111,7 @@ function createC(viewModel) {
 }
 
 function createWrapper(viewModel) {
-  return document.createComponent(() => {
+  const component = document.createComponent(() => {
     parentRenderCount++;
 
     const phaseControls = (
@@ -134,11 +134,12 @@ function createWrapper(viewModel) {
       document.createDocumentFragment(document.createElement("h3", null, "Parent branch: ready"), document.createElement("p", null, "Click the C button to notify only its sub-listener. Use the global buttons to notify the whole tree."), document.createElement("p", null, "a — global count:", viewModel.globalCount), document.createElement("p", null, "b — phase:", viewModel.phase), createC(viewModel), document.createElement("p", null, "d — sibling content from the parent fragment"), document.createElement("nav", { "class": "local-sub-controls", "aria-label": "Global actions" }, document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.incrementGlobal() }, "Parent Global +1 (notify all)"), phaseControls), document.createElement("small", null, "Parent renders:", parentRenderCount))
     );
   });
+
+  viewModel.addListener(() => component.rerender());
+  return component;
 }
 
 const wrapper = createWrapper(viewModel);
-
-viewModel.addListener(() => wrapper.rerender());
 
 const READY_DELAY_MS = 2000;
 
