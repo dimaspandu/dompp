@@ -248,6 +248,16 @@
           <pre><code data-demo="17" class="language-javascript"></code></pre>
         </details>
       </article>
+      <article>
+        <span class="tag">18 · LISTENER SCOPING</span>
+        <h2>Parent listener vs local sub-listener</h2>
+        <p>The demo starts in the loading branch and switches to ready automatically after 2 seconds. The wrapper rerenders through <code>addListener</code> and the local child C rerenders through <code>addSubListener</code>. The C local button notifies only its sub-listener; the global buttons notify both. C also switches between Full, Compact, and Minimal variants, and those variant buttons notify only C's sub-listener. Branch changes notify the parent only, so C keeps its local count when it is removed and restored.</p>
+        <div id="local-subscriber-app" class="demo-surface local-subscriber-surface"></div>
+        <details class="snippet">
+          <summary>View code</summary>
+          <pre><code data-demo="18" class="language-javascript"></code></pre>
+        </details>
+      </article>
     </div>
   </main>
 
@@ -285,6 +295,7 @@
     await mountDemo("15",  "lazy-app",        "15.compiled.js");
     await mountDemo("16",  "parent-local-app", "16.compiled.js");
     await mountDemo("17",  "stateful-bubble-app", "17.compiled.js");
+    await mountDemo("18",  "local-subscriber-app", "18.compiled.js");
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
   <script type="module">
@@ -328,6 +339,7 @@
     await loadSnippet("15",   "15.jsx");
     await loadSnippet("16",   "16.jsx");
     await loadSnippet("17",   "17.jsx");
+    await loadSnippet("18",   "18.jsx");
   </script>
 </body>
 </html>
