@@ -21,7 +21,15 @@ function createViewModel() {
     notifySub();
   }
 
-  return {
+  const delay = () => new Promise((resolve) => setTimeout(resolve, 2000));
+
+  async function load() {
+    await delay();
+    phase = "ready";
+    notifyParent();
+  }
+
+  const vm = {
     get phase() {
       return phase;
     },
@@ -68,6 +76,9 @@ function createViewModel() {
       return () => subListeners.delete(listener);
     },
   };
+
+  load();
+  return vm;
 }
 
 const app = document.getElementById("local-subscriber-app");
@@ -140,13 +151,5 @@ function createWrapper(viewModel) {
 }
 
 const wrapper = createWrapper(viewModel);
-
-const READY_DELAY_MS = 2000;
-
-setTimeout(() => {
-  if (viewModel.phase === "loading") {
-    viewModel.setPhase("ready");
-  }
-}, READY_DELAY_MS);
 
 app.setChildren(wrapper);
