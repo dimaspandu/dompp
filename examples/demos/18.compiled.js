@@ -2,7 +2,7 @@
 
 function createViewModel() {
   const parentListeners = new Set();
-  const subListeners = new Set();
+  const subListeners = new Map();
   let phase = "loading";
   let globalCount = 0;
   let localCount = 0;
@@ -12,8 +12,13 @@ function createViewModel() {
     parentListeners.forEach((listener) => listener());
   }
 
-  function notifySub() {
-    subListeners.forEach((listener) => listener());
+  function notifySub(key) {
+    if (key === undefined) {
+      subListeners.forEach((set) => set.forEach((listener) => listener()));
+    } else {
+      const set = subListeners.get(key);
+      if (set) set.forEach((listener) => listener());
+    }
   }
 
   function notifyAll() {
@@ -56,9 +61,14 @@ function createViewModel() {
       notifyAll();
     },
 
-    incrementLocal() {
+    incrementLocalC() {
       localCount++;
-      notifySub();
+      notifySub("c");
+    },
+
+    incrementLocalD() {
+      localCount++;
+      notifySub("d");
     },
 
     setVariant(nextVariant) {
@@ -72,8 +82,12 @@ function createViewModel() {
     },
 
     addSubListener(listener) {
-      subListeners.add(listener);
-      return () => subListeners.delete(listener);
+      const unsubs = Object.entries(listener).map(([key, fn]) => {
+        if (!subListeners.has(key)) subListeners.set(key, new Set());
+        subListeners.get(key).add(fn);
+        return () => subListeners.get(key)?.delete(fn);
+      });
+      return () => unsubs.forEach((u) => u());
     },
   };
 
@@ -87,6 +101,8 @@ const viewModel = createViewModel();
 let parentRenderCount = 0;
 let localRenderCount = 0;
 const componentCache = new WeakMap();
+const componentCacheD = new WeakMap();
+let localRenderCountD = 0;
 
 function createC(viewModel) {
   let component = componentCache.get(viewModel);
@@ -96,7 +112,7 @@ function createC(viewModel) {
     localRenderCount++;
 
     const actions = (
-      document.createElement("div", { "class": "local-sub-actions" }, document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.setVariant("full") }, "Full"), document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.setVariant("compact") }, "Compact"), document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.setVariant("minimal") }, "Minimal"), document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.incrementLocal() }, "Local +1 (notify sub only)"), document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.incrementGlobal() }, "Global +1 (notify all)"))
+      document.createElement("div", { "class": "local-sub-actions" }, document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.setVariant("full") }, "Full"), document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.setVariant("compact") }, "Compact"), document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.setVariant("minimal") }, "Minimal"), document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.incrementLocalC() }, "Local +1 (notify sub c)"), document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.incrementGlobal() }, "Global +1 (notify all)"))
     );
 
     if (viewModel.variant === "compact") {
@@ -116,14 +132,33 @@ function createC(viewModel) {
     );
   });
 
-  viewModel.addSubListener(() => component.rerender());
+  viewModel.addSubListener({ c: () => component.rerender() });
   componentCache.set(viewModel, component);
   return component;
 }
 
+function createD(viewModel) {
+  let component = componentCacheD.get(viewModel);
+  if (component) return component;
+
+  component = document.createComponent(() => {
+    localRenderCountD++;
+
+    const actions = (
+      document.createElement("div", { "class": "local-sub-actions" }, document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.incrementLocalD() }, "Local +1 (notify sub d)"), document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.incrementGlobal() }, "Global +1 (notify all)"))
+    );
+
+    return (
+      document.createElement("section", { "class": "local-sub-card" }, document.createElement("h4", null, "Local stateful child D"), document.createElement("p", null, "Local count:", viewModel.localCount), document.createElement("p", null, "Parent renders:", parentRenderCount, "· Local renders:", localRenderCountD), actions)
+    );
+  });
+
+  viewModel.addSubListener({ d: () => component.rerender() });
+  componentCacheD.set(viewModel, component);
+  return component;
+}
 function createWrapper(viewModel) {
   const component = document.createComponent(() => {
-    parentRenderCount++;
 
     const phaseControls = (
       document.createElement("nav", { "class": "local-sub-controls", "aria-label": "Phases" }, document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.setPhase("ready") }, "Ready"), document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.setPhase("loading") }, "Loading"), document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.setPhase("error") }, "Error"))
@@ -142,7 +177,7 @@ function createWrapper(viewModel) {
     }
 
     return (
-      document.createDocumentFragment(document.createElement("h3", null, "Parent branch: ready"), document.createElement("p", null, "a — global count:", viewModel.globalCount), document.createElement("p", null, "b — phase:", viewModel.phase), createC(viewModel), document.createElement("p", null, "d — sibling content from the parent fragment"), document.createElement("nav", { "class": "local-sub-controls", "aria-label": "Global actions" }, document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.incrementGlobal() }, "Parent Global +1 (notify all)"), phaseControls), document.createElement("small", null, "Parent renders:", parentRenderCount))
+      document.createDocumentFragment(document.createElement("h3", null, "Parent branch: ready"), document.createElement("p", null, "a — global count:", viewModel.globalCount), document.createElement("p", null, "b — phase:", viewModel.phase), createC(viewModel), createD(viewModel), document.createElement("p", null, "d — sibling content from the parent fragment"), document.createElement("nav", { "class": "local-sub-controls", "aria-label": "Global actions" }, document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.incrementGlobal() }, "Parent Global +1 (notify all)"), phaseControls), document.createElement("small", null, "Parent renders:", parentRenderCount))
     );
   });
 

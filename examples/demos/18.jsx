@@ -3,7 +3,7 @@
 
 function createViewModel() {
   const parentListeners = new Set();
-  const subListeners = new Set();
+  const subListeners = new Map();
   let phase = "loading";
   let globalCount = 0;
   let localCount = 0;
@@ -13,8 +13,13 @@ function createViewModel() {
     parentListeners.forEach((listener) => listener());
   }
 
-  function notifySub() {
-    subListeners.forEach((listener) => listener());
+  function notifySub(key) {
+    if (key === undefined) {
+      subListeners.forEach((set) => set.forEach((listener) => listener()));
+    } else {
+      const set = subListeners.get(key);
+      if (set) set.forEach((listener) => listener());
+    }
   }
 
   function notifyAll() {
@@ -57,9 +62,14 @@ function createViewModel() {
       notifyAll();
     },
 
-    incrementLocal() {
+    incrementLocalC() {
       localCount++;
-      notifySub();
+      notifySub("c");
+    },
+
+    incrementLocalD() {
+      localCount++;
+      notifySub("d");
     },
 
     setVariant(nextVariant) {
@@ -73,8 +83,12 @@ function createViewModel() {
     },
 
     addSubListener(listener) {
-      subListeners.add(listener);
-      return () => subListeners.delete(listener);
+      const unsubs = Object.entries(listener).map(([key, fn]) => {
+        if (!subListeners.has(key)) subListeners.set(key, new Set());
+        subListeners.get(key).add(fn);
+        return () => subListeners.get(key)?.delete(fn);
+      });
+      return () => unsubs.forEach((u) => u());
     },
   };
 
@@ -88,6 +102,8 @@ const viewModel = createViewModel();
 let parentRenderCount = 0;
 let localRenderCount = 0;
 const componentCache = new WeakMap();
+const componentCacheD = new WeakMap();
+let localRenderCountD = 0;
 
 function createC(viewModel) {
   let component = componentCache.get(viewModel);
@@ -107,9 +123,9 @@ function createC(viewModel) {
         <button class="local-sub-button" type="button" onClick={() => viewModel.setVariant("minimal")}>
           Minimal
         </button>
-        <button class="local-sub-button" type="button" onClick={() => viewModel.incrementLocal()}>
-          Local +1 (notify sub only)
-        </button>
+<button class="local-sub-button" type="button" onClick={() => viewModel.incrementLocalC()}>
+           Local +1 (notify sub c)
+         </button>
         <button class="local-sub-button" type="button" onClick={() => viewModel.incrementGlobal()}>
           Global +1 (notify all)
         </button>
@@ -147,14 +163,45 @@ function createC(viewModel) {
     );
   });
 
-  viewModel.addSubListener(() => component.rerender());
+  viewModel.addSubListener({ c: () => component.rerender() });
   componentCache.set(viewModel, component);
   return component;
 }
 
+function createD(viewModel) {
+  let component = componentCacheD.get(viewModel);
+  if (component) return component;
+
+  component = document.createComponent(() => {
+    localRenderCountD++;
+
+    const actions = (
+      <div class="local-sub-actions">
+        <button class="local-sub-button" type="button" onClick={() => viewModel.incrementLocalD()}>
+          Local +1 (notify sub d)
+        </button>
+        <button class="local-sub-button" type="button" onClick={() => viewModel.incrementGlobal()}>
+          Global +1 (notify all)
+        </button>
+      </div>
+    );
+
+    return (
+      <section class="local-sub-card">
+        <h4>Local stateful child D</h4>
+        <p>Local count: {viewModel.localCount}</p>
+        <p>Parent renders: {parentRenderCount} · Local renders: {localRenderCountD}</p>
+        {actions}
+      </section>
+    );
+  });
+
+  viewModel.addSubListener({ d: () => component.rerender() });
+  componentCacheD.set(viewModel, component);
+  return component;
+}
 function createWrapper(viewModel) {
   const component = document.createComponent(() => {
-    parentRenderCount++;
 
     const phaseControls = (
       <nav class="local-sub-controls" aria-label="Phases">
@@ -196,6 +243,7 @@ function createWrapper(viewModel) {
         <p>a — global count: {viewModel.globalCount}</p>
         <p>b — phase: {viewModel.phase}</p>
         {createC(viewModel)}
+        {createD(viewModel)}
         <p>d — sibling content from the parent fragment</p>
         <nav class="local-sub-controls" aria-label="Global actions">
           <button class="local-sub-button" type="button" onClick={() => viewModel.incrementGlobal()}>
