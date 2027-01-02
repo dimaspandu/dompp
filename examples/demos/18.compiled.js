@@ -1,5 +1,7 @@
 
 
+// ViewModel holds phase/global/local state plus two listener groups:
+// parentListeners (whole tree) and subListeners (keyed: "c", "d", ...).
 function createViewModel() {
   const parentListeners = new Set();
   const subListeners = new Map();
@@ -12,6 +14,7 @@ function createViewModel() {
     parentListeners.forEach((listener) => listener());
   }
 
+  // key optional: notifySub("c") only rerenders C; notifySub() rerenders all subs.
   function notifySub(key) {
     if (key === undefined) {
       subListeners.forEach((set) => set.forEach((listener) => listener()));
@@ -28,9 +31,17 @@ function createViewModel() {
 
   const delay = () => new Promise((resolve) => setTimeout(resolve, 2000));
 
+let isLoading = false;
+
+  // After 2s switch to "ready" and notify the parent branch.
   async function load() {
+    if (isLoading) return;
+    isLoading = true;
+    phase = "loading";
+    notifyParent();
     await delay();
     phase = "ready";
+    isLoading = false;
     notifyParent();
   }
 
@@ -38,49 +49,43 @@ function createViewModel() {
     get phase() {
       return phase;
     },
-
     get globalCount() {
       return globalCount;
     },
-
     get localCount() {
       return localCount;
     },
-
     get variant() {
       return cVariant;
     },
-
     setPhase(nextPhase) {
       phase = nextPhase;
       notifyParent();
     },
-
+    retry() {
+      load();
+    },
     incrementGlobal() {
       globalCount++;
       notifyAll();
     },
-
     incrementLocalC() {
       localCount++;
       notifySub("c");
     },
-
     incrementLocalD() {
       localCount++;
       notifySub("d");
     },
-
     setVariant(nextVariant) {
       cVariant = nextVariant;
       notifySub();
     },
-
     addListener(listener) {
       parentListeners.add(listener);
       return () => parentListeners.delete(listener);
     },
-
+    // listener is an object map: { c: fn, d: fn } -> registered under each key.
     addSubListener(listener) {
       const unsubs = Object.entries(listener).map(([key, fn]) => {
         if (!subListeners.has(key)) subListeners.set(key, new Set());
@@ -100,10 +105,12 @@ const viewModel = createViewModel();
 
 let parentRenderCount = 0;
 let localRenderCount = 0;
+let localRenderCountD = 0;
+// Cache keeps component identity stable across parent rerenders (and its sub listener).
 const componentCache = new WeakMap();
 const componentCacheD = new WeakMap();
-let localRenderCountD = 0;
 
+// Stateful child C: cached per viewModel so it keeps local state and one sub listener.
 function createC(viewModel) {
   let component = componentCache.get(viewModel);
   if (component) return component;
@@ -137,6 +144,7 @@ function createC(viewModel) {
   return component;
 }
 
+// Stateful child D: same caching pattern, keyed under "d".
 function createD(viewModel) {
   let component = componentCacheD.get(viewModel);
   if (component) return component;
@@ -157,12 +165,12 @@ function createD(viewModel) {
   componentCacheD.set(viewModel, component);
   return component;
 }
+
+// Parent wrapper: phase controls the tree shape.
+// Non-ready branches share the same "h3 p p" prefix; ready appends C, D, ...
 function createWrapper(viewModel) {
   const component = document.createComponent(() => {
-
-    const phaseControls = (
-      document.createElement("nav", { "class": "local-sub-controls", "aria-label": "Phases" }, document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.setPhase("ready") }, "Ready"), document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.setPhase("loading") }, "Loading"), document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.setPhase("error") }, "Error"))
-    );
+    parentRenderCount++;
 
     if (viewModel.phase === "loading") {
       return (
@@ -172,12 +180,12 @@ function createWrapper(viewModel) {
 
     if (viewModel.phase === "error") {
       return (
-        document.createDocumentFragment(document.createElement("h3", null, "Parent branch: error"), document.createElement("p", null, "a — global count:", viewModel.globalCount), document.createElement("p", null, "b — phase:", viewModel.phase))
+        document.createDocumentFragment(document.createElement("h3", null, "Parent branch: error"), document.createElement("p", null, "a — global count:", viewModel.globalCount), document.createElement("p", null, "b — phase:", viewModel.phase, document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.retry() }, "Retry")))
       );
     }
 
     return (
-      document.createDocumentFragment(document.createElement("h3", null, "Parent branch: ready"), document.createElement("p", null, "a — global count:", viewModel.globalCount), document.createElement("p", null, "b — phase:", viewModel.phase), createC(viewModel), createD(viewModel), document.createElement("p", null, "d — sibling content from the parent fragment"), document.createElement("nav", { "class": "local-sub-controls", "aria-label": "Global actions" }, document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.incrementGlobal() }, "Parent Global +1 (notify all)"), phaseControls), document.createElement("small", null, "Parent renders:", parentRenderCount))
+      document.createDocumentFragment(document.createElement("h3", null, "Parent branch: ready"), document.createElement("p", null, "a — global count:", viewModel.globalCount), document.createElement("p", null, "b — phase:", viewModel.phase), createC(viewModel), createD(viewModel), document.createElement("p", null, "d — sibling content from the parent fragment"), document.createElement("nav", { "class": "local-sub-controls", "aria-label": "Global actions" }, document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.incrementGlobal() }, "Parent Global +1 (notify all)"), document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.setPhase("error") }, "Fail (show error)")), document.createElement("small", null, "Parent renders:", parentRenderCount))
     );
   });
 
