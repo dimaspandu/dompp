@@ -173,10 +173,8 @@ function createWrapper(viewModel) {
     if (viewModel.phase === "loading") {
       return (
         <>
-          <h3>Parent branch: loading</h3>
-          <p>The wrapper rerendered through the parent listener. C is not in this branch.</p>
-          {phaseControls}
-          <small>Parent renders: {parentRenderCount}</small>
+          <p>a — global count: {viewModel.globalCount}</p>
+          <p>b — phase: {viewModel.phase}</p>
         </>
       );
     }
@@ -184,10 +182,8 @@ function createWrapper(viewModel) {
     if (viewModel.phase === "error") {
       return (
         <>
-          <h3>Parent branch: error</h3>
-          <p>The wrapper rerendered through the parent listener. C is not in this branch.</p>
-          {phaseControls}
-          <small>Parent renders: {parentRenderCount}</small>
+          <p>a — global count: {viewModel.globalCount}</p>
+          <p>b — phase: {viewModel.phase}</p>
         </>
       );
     }

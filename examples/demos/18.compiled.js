@@ -131,13 +131,13 @@ function createWrapper(viewModel) {
 
     if (viewModel.phase === "loading") {
       return (
-        document.createDocumentFragment(document.createElement("h3", null, "Parent branch: loading"), document.createElement("p", null, "The wrapper rerendered through the parent listener. C is not in this branch."), phaseControls, document.createElement("small", null, "Parent renders:", parentRenderCount))
+        document.createDocumentFragment(document.createElement("p", null, "a — global count:", viewModel.globalCount), document.createElement("p", null, "b — phase:", viewModel.phase))
       );
     }
 
     if (viewModel.phase === "error") {
       return (
-        document.createDocumentFragment(document.createElement("h3", null, "Parent branch: error"), document.createElement("p", null, "The wrapper rerendered through the parent listener. C is not in this branch."), phaseControls, document.createElement("small", null, "Parent renders:", parentRenderCount))
+        document.createDocumentFragment(document.createElement("p", null, "a — global count:", viewModel.globalCount), document.createElement("p", null, "b — phase:", viewModel.phase))
       );
     }
 
