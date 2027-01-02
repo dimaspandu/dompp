@@ -131,18 +131,18 @@ function createWrapper(viewModel) {
 
     if (viewModel.phase === "loading") {
       return (
-        document.createDocumentFragment(document.createElement("p", null, "a — global count:", viewModel.globalCount), document.createElement("p", null, "b — phase:", viewModel.phase))
+        document.createDocumentFragment(document.createElement("h3", null, "Parent branch: loading"), document.createElement("p", null, "a — global count:", viewModel.globalCount), document.createElement("p", null, "b — phase:", viewModel.phase))
       );
     }
 
     if (viewModel.phase === "error") {
       return (
-        document.createDocumentFragment(document.createElement("p", null, "a — global count:", viewModel.globalCount), document.createElement("p", null, "b — phase:", viewModel.phase))
+        document.createDocumentFragment(document.createElement("h3", null, "Parent branch: error"), document.createElement("p", null, "a — global count:", viewModel.globalCount), document.createElement("p", null, "b — phase:", viewModel.phase))
       );
     }
 
     return (
-      document.createDocumentFragment(document.createElement("h3", null, "Parent branch: ready"), document.createElement("p", null, "Click the C button to notify only its sub-listener. Use the global buttons to notify the whole tree."), document.createElement("p", null, "a — global count:", viewModel.globalCount), document.createElement("p", null, "b — phase:", viewModel.phase), createC(viewModel), document.createElement("p", null, "d — sibling content from the parent fragment"), document.createElement("nav", { "class": "local-sub-controls", "aria-label": "Global actions" }, document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.incrementGlobal() }, "Parent Global +1 (notify all)"), phaseControls), document.createElement("small", null, "Parent renders:", parentRenderCount))
+      document.createDocumentFragment(document.createElement("h3", null, "Parent branch: ready"), document.createElement("p", null, "a — global count:", viewModel.globalCount), document.createElement("p", null, "b — phase:", viewModel.phase), createC(viewModel), document.createElement("p", null, "d — sibling content from the parent fragment"), document.createElement("nav", { "class": "local-sub-controls", "aria-label": "Global actions" }, document.createElement("button", { "class": "local-sub-button", "type": "button", "onClick": () => viewModel.incrementGlobal() }, "Parent Global +1 (notify all)"), phaseControls), document.createElement("small", null, "Parent renders:", parentRenderCount))
     );
   });
 

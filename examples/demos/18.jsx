@@ -173,6 +173,7 @@ function createWrapper(viewModel) {
     if (viewModel.phase === "loading") {
       return (
         <>
+          <h3>Parent branch: loading</h3>
           <p>a — global count: {viewModel.globalCount}</p>
           <p>b — phase: {viewModel.phase}</p>
         </>
@@ -182,6 +183,7 @@ function createWrapper(viewModel) {
     if (viewModel.phase === "error") {
       return (
         <>
+          <h3>Parent branch: error</h3>
           <p>a — global count: {viewModel.globalCount}</p>
           <p>b — phase: {viewModel.phase}</p>
         </>
@@ -191,7 +193,6 @@ function createWrapper(viewModel) {
     return (
       <>
         <h3>Parent branch: ready</h3>
-        <p>Click the C button to notify only its sub-listener. Use the global buttons to notify the whole tree.</p>
         <p>a — global count: {viewModel.globalCount}</p>
         <p>b — phase: {viewModel.phase}</p>
         {createC(viewModel)}
